@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cobham RFC — Player Gym Profile</title>
+<style>
+  /* Century Gothic via Google Fonts fallback stack */
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+  :root {
+    --navy: #0D1F3C;
+    --navy-mid: #162d54;
+    --maroon: #6B1A2A;
+    --maroon-dark: #4e1120;
+    --gold: #C9A84C;
+    --gold-light: #e8c96a;
+    --white: #FFFFFF;
+    --off-white: #F0EEE9;
+    --text-muted: rgba(240,238,233,0.55);
+    --border-default: rgba(255,255,255,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy);
+    /* Century Gothic -> Trebuchet MS -> Nunito fallback */
+    font-family: 'Century Gothic', 'CenturyGothic', 'AppleGothic', 'Trebuchet MS', 'Nunito', sans-serif;
+    color: var(--off-white);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--maroon);
+    padding: 30px 24px 24px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 3px solid var(--gold);
+  }
+
+  .hero::before {
+    content: 'CRC';
+    font-family: 'Century Gothic', 'CenturyGothic', 'Trebuchet MS', 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 130px;
+    color: rgba(0,0,0,0.12);
+    position: absolute;
+    top: -15px;
+    right: -8px;
+    line-height: 1;
+    letter-spacing: -4px;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin-bottom: 10px;
+  }
+
+  .hero-title {
+    font-weight: 900;
+    font-size: 28px;
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: var(--white);
+    letter-spacing: 0.5px;
+  }
+
+  .hero-title span { color: var(--gold); }
+
+  .hero-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 8px;
+    line-height: 1.55;
+  }
+
+  .progress-bar-wrap {
+    background: rgba(0,0,0,0.3);
+    height: 4px;
+    margin-top: 20px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+
+  /* ── SURVEY BODY ── */
+  .survey-body { padding: 0 20px 48px; }
+
+  .question-block { display: none; }
+  .question-block.active { display: block; animation: fadeUp 0.3s ease forwards; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-number {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-top: 28px;
+    margin-bottom: 7px;
+  }
+
+  .q-text {
+    font-weight: 800;
+    font-size: 20px;
+    line-height: 1.25;
+    color: var(--white);
+    margin-bottom: 14px;
+  }
+
+  .q-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    margin-top: -8px;
+    font-style: italic;
+  }
+
+  /* ── OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 9px; }
+
+  .opt-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid var(--border-default);
+    color: var(--off-white);
+    padding: 13px 16px;
+    border-radius: 7px;
+    font-family: 'Century Gothic', 'CenturyGothic', 'Trebuchet MS', 'Nunito', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .opt-btn:hover {
+    background: rgba(201,168,76,0.12);
+    border-color: var(--gold);
+  }
+
+  .opt-btn.selected {
+    background: var(--maroon);
+    border-color: var(--gold);
+    color: var(--white);
+  }
+
+  .opt-letter {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--gold);
+    min-width: 16px;
+    opacity: 0.7;
+  }
+
+  .opt-btn.selected .opt-letter { opacity: 1; }
+
+  /* ── SCALE ── */
+  .scale-wrap { display: flex; gap: 7px; }
+
+  .scale-btn {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid var(--border-default);
+    color: var(--off-white);
+    padding: 14px 4px;
+    border-radius: 7px;
+    font-family: 'Century Gothic', 'CenturyGothic', 'Trebuchet MS', 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .scale-btn:hover { border-color: var(--gold); background: rgba(201,168,76,0.12); }
+  .scale-btn.selected { background: var(--maroon); border-color: var(--gold); color: var(--white); }
+
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 7px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* ── TEXT INPUT ── */
+  .text-input {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid var(--border-default);
+    border-radius: 7px;
+    color: var(--white);
+    font-family: 'Century Gothic', 'CenturyGothic', 'Trebuchet MS', 'Nunito', sans-serif;
+    font-size: 14px;
+    padding: 13px 15px;
+    outline: none;
+    resize: none;
+  }
+
+  .text-input:focus { border-color: var(--gold); }
+  .text-input::placeholder { color: rgba(240,238,233,0.3); }
+
+  /* ── NAV ── */
+  .nav-row { display: flex; gap: 10px; margin-top: 22px; }
+
+  .btn-back {
+    background: transparent;
+    border: 1.5px solid rgba(255,255,255,0.18);
+    color: rgba(240,238,233,0.55);
+    padding: 13px 16px;
+    border-radius: 7px;
+    font-family: 'Century Gothic', 'CenturyGothic', 'Trebuchet MS', 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .btn-back:hover { border-color: rgba(255,255,255,0.4); color: var(--off-white); }
+
+  .btn-next {
+    flex: 1;
+    background: var(--gold);
+    border: none;
+    color: var(--navy);
+    padding: 14px 20px;
+    border-radius: 7px;
+    font-family: 'Century Gothic', 'CenturyGothic', 'Trebuchet MS', 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .btn-next:hover { background: var(--gold-light); }
+  .btn-next:disabled { background: rgba(201,168,76,0.25); color: rgba(13,31,60,0.5); cursor: not-allowed; }
+
+  /* ── THANK YOU ── */
+  .thankyou { display: none; text-align: center; padding: 52px 24px; }
+  .thankyou.active { display: block; animation: fadeUp 0.4s ease forwards; }
+
+  .ty-icon { font-size: 52px; margin-bottom: 16px; }
+
+  .ty-title {
+    font-weight: 900;
+    font-size: 28px;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+
+  .ty-gold { color: var(--gold); }
+
+  .divider {
+    height: 2px;
+    background: var(--gold);
+    opacity: 0.3;
+    margin: 20px auto;
+    width: 60px;
+    border-radius: 2px;
+  }
+
+  .ty-sub {
+    font-size: 14px;
+    color: rgba(240,238,233,0.65);
+    line-height: 1.65;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">Cobham Rugby</div>
+  <div class="hero-title">Player <span>Gym</span><br>Profile 2025</div>
+  <div class="hero-sub">Takes about 2 minutes. Helps us build a programme tailored to you.</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">Question 1 of 14</div>
+</div>
+
+<div class="survey-body">
+
+  <!-- Q1: Name -->
+  <div class="question-block active" id="q1">
+    <div class="q-number">Question 01</div>
+    <div class="q-text">What's your name?</div>
+    <input class="text-input" type="text" id="q1_ans" placeholder="First name is fine" oninput="checkText(1,'q1_ans')">
+    <div class="nav-row">
+      <button class="btn-next" id="next1" onclick="goNext(1)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Q2: Current gym -->
+  <div class="question-block" id="q2">
+    <div class="q-number">Question 02</div>
+    <div class="q-text">Where do you currently train? Name and location of your gym.</div>
+    <div class="q-hint">Optional — write "none" if you don't currently use a gym</div>
+    <input class="text-input" type="text" id="q2_ans" placeholder="e.g. PureGym Cobham, or Home gym, Esher">
+    <div class="nav-row">
+      <button class="btn-back" onclick="goBack(2)">← Back</button>
+      <button class="btn-next" id="next2" onclick="goNext(2)">Next →</button>
+    </div>
+  </div>
+
+  <!-- Q3: Position -->
+  <div class="question-block" id="q3">
+    <div class="q-number">Question 03</div>
+    <div class="q-text">What position do you play?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="selectOpt(this,3,'q3_ans')"><span class="opt-letter">A</span> Forward (Props, Hooker, Locks, Back Row)</button>
+      <button class="opt-btn" onclick="selectOpt(this,3,'q3_ans')"><span class="opt-letter">B</span> Back (Scrum Half to Fullback)</button>
+      <button class="opt-btn" onclick="selectOpt(this,3,'q3_ans')"><span class="opt-letter">C</span> Not sure / play a few positions</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goBack(3)">← Back</button>
+      <button class="btn-next" id="next3" onclick="goNext(3)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Q4: Gym frequency -->
+  <div class="question-block" id="q4">
+    <div class="q-number">Question 04</div>
+    <div class="q-text">How many gym or strength sessions do you do per week right now?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="selectOpt(this,4,'q4_ans')"><span class="opt-letter">A</span> None — I don't currently train in the gym</button>
+      <button class="opt-btn" onclick="selectOpt(this,4,'q4_ans')"><span class="opt-letter">B</span> 1 session per week</button>
+      <button class="opt-btn" onclick="selectOpt(this,4,'q4_ans')"><span class="opt-letter">C</span> 2 sessions per week</button>
+      <button class="opt-btn" onclick="selectOpt(this,4,'q4_ans')"><span class="opt-letter">D</span> 3 or more sessions per week</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goBack(4)">← Back</button>
+      <button class="btn-next" id="next4" onclick="goNext(4)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Q5: Experience -->
+  <div class="question-block" id="q5">
+    <div class="q-number">Question 05</div>
+    <div class="q-text">How would you describe your gym experience overall?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="selectOpt(this,5,'q5_ans')"><span class="opt-letter">A</span> Beginner — not confident in the gym</button>
+      <button class="opt-btn" onclick="selectOpt(this,5,'q5_ans')"><span class="opt-letter">B</span> Some experience — know the basics but not much more</button>
+      <button class="opt-btn" onclick="selectOpt(this,5,'q5_ans')"><span class="opt-letter">C</span> Intermediate — I train regularly and know what I'm doing</button>
+      <button class="opt-btn" onclick="selectOpt(this,5,'q5_ans')"><span class="opt-letter">D</span> Experienced — trained seriously for years</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goBack(5)">← Back</button>
+      <button class="btn-next" id="next5" onclick="goNext(5)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Q6: What they train (multi) -->
+  <div class="question-block" id="q6">
+    <div class="q-number">Question 06</div>
+    <div class="q-text">Which of these do you currently include in your training?</div>
+    <div class="q-hint">Select all that apply</div>
+    <div class="options">
+      <button class="opt-btn" onclick="toggleMulti(this,6,'q6_ans')"><span class="opt-letter">A</span> Squats or leg press</button>
+      <button class="opt-btn" onclick="toggleMulti(this,6,'q6_ans')"><span class="opt-letter">B</span> Deadlifts or hip hinges</button>
+      <button class="opt-btn" onclick="toggleMulti(this,6,'q6_ans')"><span class="opt-letter">C</span> Bench press or pushing exercises</button>
+      <button class="opt-btn" onclick="toggleMulti(this,6,'q6_ans')"><span class="opt-letter">D</span> Pull-ups or rows</button>
+      <button class="opt-btn" onclick="toggleMulti(this,6,'q6_ans')"><span class="opt-letter">E</span> Conditioning or cardio work</button>
+      <button class="opt-btn" onclick="toggleMulti(this,6,'q6_ans')"><span class="opt-letter">F</span> None of the above</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goBack(6)">← Back</button>
+      <button class="btn-next" id="next6" onclick="goNext(6)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Q7: Technique confidence -->
+  <div class="question-block" id="q7">
+    <div class="q-number">Question 07</div>
+    <div class="q-text">How confident are you with your technique on the main lifts?</div>
+    <div class="q-hint">1 = not confident at all &nbsp;·&nbsp; 5 = very confident</div>
+    <div class="scale-wrap">
+      <button class="scale-btn" onclick="selectScale(this,7,'q7_ans',1)">1</button>
+      <button class="scale-btn" onclick="selectScale(this,7,'q7_ans',2)">2</button>
+      <button class="scale-btn" onclick="selectScale(this,7,'q7_ans',3)">3</button>
+      <button class="scale-btn" onclick="selectScale(this,7,'q7_ans',4)">4</button>
+      <button class="scale-btn" onclick="selectScale(this,7,'q7_ans',5)">5</button>
+    </div>
+    <div class="scale-labels"><span>Not confident</span><span>Very confident</span></div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goBack(7)">← Back</button>
+      <button class="btn-next" id="next7" onclick="goNext(7)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Q8: Injuries -->
+  <div class="question-block" id="q8">
+    <div class="q-number">Question 08</div>
+    <div class="q-text">Do you have any current injuries or pain that would affect your training?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="selectOpt(this,8,'q8_ans')"><span class="opt-letter">A</span> No — I'm fully fit</button>
+      <button class="opt-btn" onclick="selectOpt(this,8,'q8_ans')"><span class="opt-letter">B</span> Minor niggle — doesn't really limit me</button>
+      <button class="opt-btn" onclick="selectOpt(this,8,'q8_ans')"><span class="opt-letter">C</span> Yes — it does affect what I can do</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goBack(8)">← Back</button>
+      <button class="btn-next" id="next8" onclick="goNext(8)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Q9: Barrier -->
+  <div class="question-block" id="q9">
+    <div class="q-number">Question 09</div>
+    <div class="q-text">What's your biggest barrier to gym training right now?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="selectOpt(this,9,'q9_ans')"><span class="opt-letter">A</span> Time — fitting it around work and rugby</button>
+      <button class="opt-btn" onclick="selectOpt(this,9,'q9_ans')"><span class="opt-letter">B</span> Confidence — not sure what to do</button>
+      <button class="opt-btn" onclick="selectOpt(this,9,'q9_ans')"><span class="opt-letter">C</span> Motivation — hard to stay consistent on my own</button>
+      <button class="opt-btn" onclick="selectOpt(this,9,'q9_ans')"><span class="opt-letter">D</span> Access — gym, kit, or cost</button>
+      <button class="opt-btn" onclick="selectOpt(this,9,'q9_ans')"><span class="opt-letter">E</span> No real barrier — I just need a good programme</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goBack(9)">← Back</button>
+      <button class="btn-next" id="next9" onclick="goNext(9)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Q10: Physical goals (multi) -->
+  <div class="question-block" id="q10">
+    <div class="q-number">Question 10</div>
+    <div class="q-text">What do you think would benefit you most physically as a rugby player?</div>
+    <div class="q-hint">Select all that apply</div>
+    <div class="options">
+      <button class="opt-btn" onclick="toggleMulti(this,10,'q10_ans')"><span class="opt-letter">A</span> Increased speed</button>
+      <button class="opt-btn" onclick="toggleMulti(this,10,'q10_ans')"><span class="opt-letter">B</span> Increased fitness capacity (stamina &amp; endurance)</button>
+      <button class="opt-btn" onclick="toggleMulti(this,10,'q10_ans')"><span class="opt-letter">C</span> Greater strength</button>
+      <button class="opt-btn" onclick="toggleMulti(this,10,'q10_ans')"><span class="opt-letter">D</span> Increased body mass</button>
+      <button class="opt-btn" onclick="toggleMulti(this,10,'q10_ans')"><span class="opt-letter">E</span> Improved injury resistance</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goBack(10)">← Back</button>
+      <button class="btn-next" id="next10" onclick="goNext(10)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Q11: Open comments -->
+  <!-- Q11: Follows a programme? -->
+  <div class="question-block" id="q11">
+    <div class="q-number">Question 11</div>
+    <div class="q-text">Do you currently follow a training programme?</div>
+    <div class="options">
+      <button class="opt-btn" onclick="selectOpt(this,11,'q11_ans')"><span class="opt-letter">A</span> Yes</button>
+      <button class="opt-btn" onclick="selectOpt(this,11,'q11_ans')"><span class="opt-letter">B</span> No</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goBack(11)">← Back</button>
+      <button class="btn-next" id="next11" onclick="goNext(11)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Q12: Who developed it -->
+  <div class="question-block" id="q12">
+    <div class="q-number">Question 12</div>
+    <div class="q-text">If yes — who developed your programme?</div>
+    <div class="q-hint">Optional — leave blank if not applicable</div>
+    <input class="text-input" type="text" id="q12_ans" placeholder="e.g. my coach, a PT, YouTube, self-written...">
+    <div class="nav-row">
+      <button class="btn-back" onclick="goBack(12)">← Back</button>
+      <button class="btn-next" id="next12" onclick="goNext(12)">Next →</button>
+    </div>
+  </div>
+
+  <!-- Q13: Format -->
+  <div class="question-block" id="q13">
+    <div class="q-number">Question 13</div>
+    <div class="q-text">What format is your programme in?</div>
+    <div class="q-hint">Optional — leave blank if not applicable</div>
+    <div class="options">
+      <button class="opt-btn" onclick="selectOpt(this,13,'q13_ans')"><span class="opt-letter">A</span> Written / printed</button>
+      <button class="opt-btn" onclick="selectOpt(this,13,'q13_ans')"><span class="opt-letter">B</span> Spreadsheet (Excel / Google Sheets)</button>
+      <button class="opt-btn" onclick="selectOpt(this,13,'q13_ans')"><span class="opt-letter">C</span> Online (website or PDF link)</button>
+      <button class="opt-btn" onclick="selectOpt(this,13,'q13_ans')"><span class="opt-letter">D</span> App on my phone</button>
+      <button class="opt-btn" onclick="selectOpt(this,13,'q13_ans')"><span class="opt-letter">E</span> I don't follow a set programme</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goBack(13)">← Back</button>
+      <button class="btn-next" id="next13" onclick="goNext(13)" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Q14: Open comments -->
+  <div class="question-block" id="q14">
+    <div class="q-number">Question 14</div>
+    <div class="q-text">Anything else we should know?</div>
+    <div class="q-hint">Optional — goals, injury history, preferences. Leave blank if not.</div>
+    <textarea class="text-input" id="q14_ans" rows="4" placeholder="e.g. I want to get stronger in the scrum, I've had a knee op, I prefer training at home..."></textarea>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goBack(14)">← Back</button>
+      <button class="btn-next" id="next14" onclick="submitSurvey()">Submit ✓</button>
+    </div>
+  </div>
+
+  <!-- Thank you -->
+  <div class="thankyou" id="thankyou">
+    <div class="ty-icon">🏉</div>
+    <div class="ty-title">Cheers — <span class="ty-gold">you're done!</span></div>
+    <div class="divider"></div>
+    <div class="ty-sub">We'll use your answers to build a training programme that makes you stronger, faster, and more resilient on the pitch.</div>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL = 14;
+  let current = 1;
+  const answers = {};
+  const multiSelections = {};
+
+  function updateProgress() {
+    const pct = Math.round(((current - 1) / TOTAL) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    if (current <= TOTAL) {
+      document.getElementById('progressLabel').textContent = 'Question ' + current + ' of ' + TOTAL;
+    }
+  }
+
+  function selectOpt(btn, qNum, key) {
+    btn.closest('.options').querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    answers[key] = btn.innerText.replace(/^[A-F]\s+/, '').trim();
+    document.getElementById('next' + qNum).disabled = false;
+  }
+
+  function toggleMulti(btn, qNum, key) {
+    btn.classList.toggle('selected');
+    if (!multiSelections[key]) multiSelections[key] = [];
+    const label = btn.innerText.replace(/^[A-F]\s+/, '').trim();
+    const arr = multiSelections[key];
+    const idx = arr.indexOf(label);
+    if (idx > -1) arr.splice(idx, 1);
+    else arr.push(label);
+    answers[key] = arr.join('; ');
+    document.getElementById('next' + qNum).disabled = arr.length === 0;
+  }
+
+  function selectScale(btn, qNum, key, val) {
+    btn.closest('.scale-wrap').querySelectorAll('.scale-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    answers[key] = val;
+    document.getElementById('next' + qNum).disabled = false;
+  }
+
+  function checkText(qNum, id) {
+    const val = document.getElementById(id).value.trim();
+    document.getElementById('next' + qNum).disabled = val.length === 0;
+  }
+
+  function goNext(from) {
+    if (from === 1) answers['q1_ans'] = document.getElementById('q1_ans').value.trim();
+    if (from === 2) answers['q2_ans'] = document.getElementById('q2_ans').value.trim() || 'Not provided';
+    document.getElementById('q' + from).classList.remove('active');
+    current = from + 1;
+    document.getElementById('q' + current).classList.add('active');
+    if (current === 14) document.getElementById('next14').disabled = false;
+    updateProgress();
+    window.scrollTo(0, 0);
+  }
+
+  function goBack(from) {
+    document.getElementById('q' + from).classList.remove('active');
+    current = from - 1;
+    document.getElementById('q' + current).classList.add('active');
+    updateProgress();
+    window.scrollTo(0, 0);
+  }
+
+  async function submitSurvey() {
+    answers['q12_ans'] = document.getElementById('q12_ans') ? document.getElementById('q12_ans').value.trim() : '';
+    answers['q14_ans'] = document.getElementById('q14_ans').value.trim();
+
+    // Send to Formspree
+    const payload = {
+      "01 - Name": answers['q1_ans'] || '',
+      "02 - Gym name & location": answers['q2_ans'] || '',
+      "03 - Position": answers['q3_ans'] || '',
+      "04 - Gym sessions per week": answers['q4_ans'] || '',
+      "05 - Gym experience": answers['q5_ans'] || '',
+      "06 - What they train": answers['q6_ans'] || '',
+      "07 - Technique confidence": answers['q7_ans'] || '',
+      "08 - Injuries": answers['q8_ans'] || '',
+      "09 - Biggest barrier": answers['q9_ans'] || '',
+      "10 - Physical goals": answers['q10_ans'] || '',
+      "11 - Follows a programme": answers['q11_ans'] || '',
+      "12 - Programme developed by": answers['q12_ans'] || '',
+      "13 - Programme format": answers['q13_ans'] || '',
+      "14 - Anything else": answers['q14_ans'] || ''
+    };
+
+    try {
+      await fetch('https://formspree.io/f/mbdejwnl', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } catch(e) {
+      console.error('Submission error:', e);
+    }
+
+    document.getElementById('q14').classList.remove('active');
+    document.getElementById('thankyou').classList.add('active');
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('progressLabel').textContent = 'Complete ✓';
+  }
+
+  updateProgress();
+</script>
+
+</body>
+</html>
